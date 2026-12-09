@@ -1,0 +1,16 @@
+# half_order_truth.txt
+# 半字交错拼装矩阵的独立真值（harness/half_check.py 用它与 TB 打印的
+# HALF_ENQ 对外入队整字逐轮对拍；TB 内部另有一份同契约参考模型）。
+#
+# 同一对半字 A=1234 / B=5678，两档纪律 × 两种到达序：
+#   disc=0 高半先到档：先到半字 -> 整字高 16 位，入队 = {first, second}
+#   disc=1 低半先到档：先到半字 -> 整字低 16 位，入队 = {second, first}
+#   order=fwd：A 先到、B 后到；order=rev：B 先到、A 后到（相反到达序）
+#
+# 列：round_id  disc  order  first(hex)  second(hex)  enq_word(hex)
+HF_FWD    0 fwd 1234 5678 12345678
+HF_REV    0 rev 5678 1234 56781234
+LF_FWD    1 fwd 1234 5678 56781234
+LF_REV    1 rev 5678 1234 12345678
+LF_REPLAY 1 fwd 1234 5678 56781234
+HF_REPLAY 0 fwd 1234 5678 12345678

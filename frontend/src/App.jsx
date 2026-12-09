@@ -17,6 +17,7 @@ const NAV = [
   ["/scoreboard", "读写对拍"],
   ["/flags", "满空灯位"],
   ["/levels", "水位刻度"],
+  ["/half", "半字拼装"],
   ["/synth", "综合体检"],
   ["/suite", "合取总评"],
   ["/contrast", "对照说明"],
@@ -132,6 +133,24 @@ function LevelsPage() {
   return <Board title="水位刻度" data={data} err={err} busy={busy} onRefresh={load} />;
 }
 
+function HalfPage() {
+  const { data, err, busy, load } = useUi("/api/half");
+  return (
+    <Board
+      title="半字拼装"
+      data={data}
+      err={err}
+      busy={busy}
+      onRefresh={load}
+      extra={
+        <button type="button" disabled={busy} onClick={load}>
+          刷新对拍
+        </button>
+      }
+    />
+  );
+}
+
 function SynthPage() {
   const { data, err, busy, load } = useUi("/api/synth", [], "POST");
   return (
@@ -209,6 +228,7 @@ export default function App() {
         <Route path="/scoreboard" element={<ScorePage />} />
         <Route path="/flags" element={<FlagsPage />} />
         <Route path="/levels" element={<LevelsPage />} />
+        <Route path="/half" element={<HalfPage />} />
         <Route path="/synth" element={<SynthPage />} />
         <Route path="/suite" element={<SuitePage />} />
         <Route path="/contrast" element={<ContrastPage />} />

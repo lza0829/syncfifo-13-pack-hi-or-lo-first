@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import List
 
-from harness import level_table, synth_parse, wave_parse
+from harness import level_table, synth_parse, wave_parse, half_check
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "data" / "runs"
@@ -29,15 +29,18 @@ def _run(script: str) -> tuple[bool, str]:
 def run_simulation() -> dict:
     ok, log = _run("run_sim.sh")
     lines = [ln for ln in log.splitlines() if ln.strip()][-14:]
+    half_log = half_check.read_text(half_check.RUNS / "half.log")
+    half_ok = "HALF_ORDER_PASS" in half_log and "HALF_CHECK_PASS" in half_log
     return {
         "title": "波形节选",
-        "summary": "六组激励与水位刻度激励均通过" if ok else "波形节选未通过",
+        "summary": "六组激励、水位刻度与半字拼装专项均通过" if ok else "波形节选未通过",
         "lines": lines or ["（无输出）"],
         "table": {
             "headers": ["项", "结果"],
             "rows": [
                 ["主激励", "通过" if ok else "失败"],
                 ["水位刻度激励", "通过" if ok else "失败"],
+                ["半字拼装纪律专项", "通过" if half_ok else "失败"],
                 ["标记", wave_parse.sim_banner()],
             ],
         },
@@ -126,6 +129,11 @@ def level_view() -> dict:
     }
 
 
+def half_order_view() -> dict:
+    """半字交错拼装纪律专项视图（矩阵对拍 + 翻面对调 + 乙直写隔离 + 波形沿）。"""
+    return half_check.half_view()
+
+
 def catalog_view() -> dict:
     rtl = sorted((ROOT / "rtl").glob("*.v"))
     hdr = sorted((ROOT / "rtl").glob("*.vh"))
@@ -171,14 +179,16 @@ def run_suite() -> dict:
     board = scoreboard_view()
     flags = flags_view()
     levels = level_view()
+    half = half_order_view()
     parts: List[str] = [
         f"波形节选：{'过' if sim['ok'] else '否'}",
         f"综合体检：{'过' if syn['ok'] else '否'}",
         f"读写对拍：{'过' if board['ok'] else '否'}",
         f"满空灯位：{'过' if flags['ok'] else '否'}",
         f"水位刻度：{'过' if levels['ok'] else '否'}",
+        f"半字拼装：{'过' if half['ok'] else '否'}",
     ]
-    ok = bool(sim["ok"] and syn["ok"] and board["ok"] and flags["ok"] and levels["ok"])
+    ok = bool(sim["ok"] and syn["ok"] and board["ok"] and flags["ok"] and levels["ok"] and half["ok"])
     return {
         "title": "合取总评",
         "summary": "全部通过" if ok else "未全部通过",
